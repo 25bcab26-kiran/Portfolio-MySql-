@@ -1,40 +1,34 @@
-document.querySelector("button").addEventListener("click", async () => {
+document.getElementById("sendBtn").addEventListener("click", async () => {
 
-const nameInput = document.querySelector("input")
-const emailInput = document.querySelectorAll("input")[1]
-const messageInput = document.querySelector("textarea")
+  const name = document.getElementById("name").value.trim()
+  const email = document.getElementById("email").value.trim()
+  const message = document.getElementById("message").value.trim()
 
-const name = nameInput.value
-const email = emailInput.value
-const message = messageInput.value
+  if (!name || !email || !message) {
+    alert("Please fill all fields")
+    return
+  }
 
-if(!name || !email || !message){
-alert("Please fill all fields")
-return
-}
+  try {
+    const res = await fetch("http://localhost:5000/api/contact", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ name, email, message })
+    })
 
-try{
+    const data = await res.json()
+    alert(data.message)
 
-const response = await fetch("https://portfolio1-1-kuq4.onrender.com/api/contact",{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify({name,email,message})
-})
+    // clear inputs
+    document.getElementById("name").value = ""
+    document.getElementById("email").value = ""
+    document.getElementById("message").value = ""
 
-const data = await response.json()
-
-alert(data.message || "Message Sent!")
-
-nameInput.value=""
-emailInput.value=""
-messageInput.value=""
-
-}catch(error){
-
-alert("Server Error")
-
-}
+  } catch (err) {
+    console.error(err)
+    alert("Error sending message")
+  }
 
 })

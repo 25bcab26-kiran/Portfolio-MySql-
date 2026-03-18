@@ -1,17 +1,24 @@
 const express = require("express")
 const router = express.Router()
+const db = require("../config/db")
 
-const Contact = require("../models/Contact")
+router.post("/", (req, res) => {
+  const { name, email, message } = req.body
 
-router.post("/contact", async(req,res)=>{
+  if (!name || !email || !message) {
+    return res.status(400).json({ error: "All fields required" })
+  }
 
-const {name,email,message} = req.body
+  const sql = "INSERT INTO contacts (name, email, message) VALUES (?, ?, ?)"
 
-const newContact = new Contact({name,email,message})
+  db.query(sql, [name, email, message], (err, result) => {
+    if (err) {
+      console.error(err)
+      return res.status(500).json({ error: "Database error" })
+    }
 
-await newContact.save()
-
-res.json({message:"Message saved"})
+    res.json({ message: "Message saved successfully" })
+  })
 })
 
 module.exports = router
